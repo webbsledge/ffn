@@ -3254,7 +3254,7 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    forms cluster 0 without fitting a model.</span>
 
 <span class="sd">    Args:</span>
-<span class="sd">        * returns (pd.DataFrame): DataFrame of returns</span>
+<span class="sd">        * returns (pd.DataFrame): DataFrame of returns with unique asset names.</span>
 <span class="sd">        * n (int): Specify # of clusters. If None, this</span>
 <span class="sd">            will be automatically determined</span>
 <span class="sd">        * plot (bool): Show plot?</span>
@@ -3263,8 +3263,12 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">        * dict with structure: {cluster# : [col names]}</span>
 
 <span class="sd">    Raises:</span>
-<span class="sd">        * ValueError: If correlation calculation omits any requested asset.</span>
+<span class="sd">        * ValueError: If asset names are duplicated or the correlation</span>
+<span class="sd">            calculation omits any requested asset.</span>
 <span class="sd">    """</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">returns</span><span class="o">.</span><span class="n">columns</span><span class="o">.</span><span class="n">is_unique</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Asset names must be unique"</span><span class="p">)</span>
+
     <span class="c1"># calculate correlation</span>
     <span class="n">corr</span> <span class="o">=</span> <span class="n">returns</span><span class="o">.</span><span class="n">corr</span><span class="p">()</span>
 
@@ -3291,9 +3295,8 @@ window.runMermaid = runMermaid;</script>
         <span class="n">mds</span> <span class="o">=</span> <span class="n">sklearn</span><span class="o">.</span><span class="n">manifold</span><span class="o">.</span><span class="n">MDS</span><span class="p">(</span><span class="n">metric</span><span class="o">=</span><span class="s2">"precomputed"</span><span class="p">,</span> <span class="n">init</span><span class="o">=</span><span class="s2">"random"</span><span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">mds</span> <span class="o">=</span> <span class="n">sklearn</span><span class="o">.</span><span class="n">manifold</span><span class="o">.</span><span class="n">MDS</span><span class="p">(</span><span class="n">dissimilarity</span><span class="o">=</span><span class="s2">"precomputed"</span><span class="p">)</span>
-    <span class="c1"># MDS needs distances, not feature names. Keep duplicate axes on the</span>
-    <span class="c1"># native validation path so grouping cannot silently lose an asset.</span>
-    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">diss</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">any</span><span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">integer</span><span class="p">))</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">diss</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span> <span class="ow">and</span> <span class="n">diss</span><span class="o">.</span><span class="n">columns</span><span class="o">.</span><span class="n">is_unique</span><span class="p">:</span>
+    <span class="c1"># MDS needs distances, not feature names.</span>
+    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">diss</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">any</span><span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">integer</span><span class="p">))</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">diss</span><span class="o">.</span><span class="n">columns</span><span class="p">):</span>
         <span class="n">diss</span> <span class="o">=</span> <span class="n">diss</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
     <span class="n">xy</span> <span class="o">=</span> <span class="n">mds</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">diss</span><span class="p">)</span>
 

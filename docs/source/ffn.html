@@ -590,7 +590,7 @@ forms cluster 0 without fitting a model.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>returns</strong> (<em>*</em>) – DataFrame of returns</p></li>
+<li><p><strong>returns</strong> (<em>*</em>) – DataFrame of returns with unique asset names.</p></li>
 <li><p><strong>n</strong> (<em>*</em>) – Specify # of clusters. If None, this
 will be automatically determined</p></li>
 <li><p><strong>plot</strong> (<em>*</em>) – Show plot?</p></li>
@@ -606,7 +606,8 @@ will be automatically determined</p></li>
 </p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>* ValueError</strong> – If correlation calculation omits any requested asset.</p>
+<dd class="field-even"><p><strong>* ValueError</strong> – If asset names are duplicated or the correlation
+    calculation omits any requested asset.</p>
 </dd>
 </dl>
 </dd></dl>
