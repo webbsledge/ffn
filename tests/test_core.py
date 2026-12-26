@@ -2436,12 +2436,16 @@ def test_calc_clusters_mixed_asset_identifiers(names):
             plt.close(number)
 
 
-@mark.skipif(Version(ffn.core.sklearn.__version__) < Version("1.2"), reason="Older scikit-learn may only warn about mixed feature names")
-def test_calc_clusters_mixed_identifiers_preserve_duplicate_rejection():
-    """True duplicate IDs must still reach model validation before grouping by name."""
-    returns = pd.DataFrame([[1, 2, 3], [3, 1, 4], [4, 3, 1]], columns=[1, "1", 1])
-    with raises((TypeError, ValueError)):
-        returns.calc_clusters(n=1)
+@mark.parametrize("names", [["A", "A", "B"], [1, 1, 2], [1, "1", 1]])
+@mark.parametrize("use_pandas_method", [False, True])
+def test_calc_clusters_rejects_duplicate_asset_names(names, use_pandas_method):
+    returns = pd.DataFrame([[1.0, 2.0, 3.0], [3.0, 1.0, 4.0], [4.0, 3.0, 1.0]], columns=names)
+
+    with raises(ValueError, match="Asset names must be unique"):
+        if use_pandas_method:
+            returns.calc_clusters(n=1)
+        else:
+            ffn.calc_clusters(returns, n=1)
 
 
 @mark.parametrize("dtype", ["float64", "Float64", "Int64"])

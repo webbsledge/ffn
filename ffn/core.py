@@ -2673,7 +2673,7 @@ def calc_clusters(returns, n=None, plot=False):
     forms cluster 0 without fitting a model.
 
     Args:
-        * returns (pd.DataFrame): DataFrame of returns
+        * returns (pd.DataFrame): DataFrame of returns with unique asset names.
         * n (int): Specify # of clusters. If None, this
             will be automatically determined
         * plot (bool): Show plot?
@@ -2682,8 +2682,12 @@ def calc_clusters(returns, n=None, plot=False):
         * dict with structure: {cluster# : [col names]}
 
     Raises:
-        * ValueError: If correlation calculation omits any requested asset.
+        * ValueError: If asset names are duplicated or the correlation
+            calculation omits any requested asset.
     """
+    if not returns.columns.is_unique:
+        raise ValueError("Asset names must be unique")
+
     # calculate correlation
     corr = returns.corr()
 
@@ -2710,9 +2714,8 @@ def calc_clusters(returns, n=None, plot=False):
         mds = sklearn.manifold.MDS(metric="precomputed", init="random")
     else:
         mds = sklearn.manifold.MDS(dissimilarity="precomputed")
-    # MDS needs distances, not feature names. Keep duplicate axes on the
-    # native validation path so grouping cannot silently lose an asset.
-    if any(isinstance(name, str) for name in diss.columns) and any(isinstance(name, (int, np.integer)) for name in diss.columns) and diss.columns.is_unique:
+    # MDS needs distances, not feature names.
+    if any(isinstance(name, str) for name in diss.columns) and any(isinstance(name, (int, np.integer)) for name in diss.columns):
         diss = diss.to_numpy()
     xy = mds.fit_transform(diss)
 
